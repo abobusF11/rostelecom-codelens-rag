@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  # ── Main RAG application ──────────────────────────────────────────────
+  codelens:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: codelens-rag
+    ports:
+      - "8501:8501"
+    volumes:
+      - model_cache:/root/.cache    # persist downloaded model weights
+      - ./results.json:/app/results.json   # evaluation output
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  # ── LLM service (optional) ───────────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: codelens-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    # Uncomment to pre-pull model on start:
+    # entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull gemma3:4b && wait"]
+
+volumes:
+  model_cache:
+  ollama_data:
